@@ -1,5 +1,6 @@
 // GK Labs GROUND ZERO — entry point: wires the simulator, its UI, the War Room,
 // the top bar, keyboard/mouse input and the render loop.
+import './fonts.css';
 import './styles.css';
 import citiesJson from './data/cities.json';
 import { Simulator } from './app/sim';
