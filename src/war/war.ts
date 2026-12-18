@@ -36,6 +36,7 @@ export class WarRoom {
   sootByPlace = new Map<number, number>();
   private fxCache = new Map<number, { r20: number; r5: number; r2: number; r1: number; rign: number }>();
   private pendingDecision: { t: number; deadline: number; from: string; real: boolean; n: number } | null = null;
+  private confirming = false;
   private nextEvent = 0;
   private lastImpact = -1;
   private reportShown = false;
@@ -273,7 +274,7 @@ export class WarRoom {
   // ------------------------------------------------------------------ simulation
   update(dtReal: number) {
     if (!this.started) { this.globe.update(this.t, dtReal); return; }
-    if (this.running && !this.pendingDecision) {
+    if (this.running && !this.pendingDecision && !this.confirming) {
       const dt = dtReal * this.speed;
       this.t += dt;
       this.step();
@@ -557,15 +558,23 @@ export class WarRoom {
     lb.textContent = total ? `LAUNCH ${total} WARHEAD${total > 1 ? 'S' : ''}` : 'LAUNCH STRIKE';
     lb.disabled = !total;
     lb.onclick = () => {
-      if (!confirm(`Authorise the launch of ${total} nuclear warheads? This cannot be recalled.`)) return;
-      this.launch(this.me, this.targets);
-      this.fs.get(this.me)!.launched = Math.max(1, this.fs.get(this.me)!.launched);
-      this.targets = [];
-      // rivals detect
-      this.renderLeft();
+      if (this.confirming || this.pendingDecision) return;
+      this.confirming = true;
+      const box = el('div', 'decision', `<h2>AUTHORISE LAUNCH</h2><p>Release <b>${total}</b> nuclear warhead${total > 1 ? 's' : ''} against <b>${this.targets.length}</b> target${this.targets.length > 1 ? 's' : ''}? Once launched they cannot be recalled.</p>
+        <p style="font-size:12px;color:#a89590">Time pauses while you decide.</p>
+        <div class="btns"><button class="war-btn launch" id="auth-go">AUTHORISE</button><button class="war-btn hold" id="auth-no">STAND DOWN</button></div>`);
+      this.root.appendChild(box);
+      (box.querySelector('#auth-no') as HTMLElement).onclick = () => { box.remove(); this.confirming = false; };
+      (box.querySelector('#auth-go') as HTMLElement).onclick = () => {
+        box.remove(); this.confirming = false;
+        this.launch(this.me, this.targets);
+        this.fs.get(this.me)!.launched = Math.max(1, this.fs.get(this.me)!.launched);
+        this.targets = [];
+        this.renderLeft();
+      };
     };
     (L.querySelector('#w-clear') as HTMLElement).onclick = () => { this.targets = []; this.renderLeft(); };
-    (L.querySelector('#w-new') as HTMLElement).onclick = () => { this.started = false; this.running = false; this.globe.clearFx(); this.showStart(); };
+    (L.querySelector('#w-new') as HTMLElement).onclick = () => { this.root.querySelectorAll('.decision').forEach((b) => b.remove()); this.confirming = false; this.pendingDecision = null; this.started = false; this.running = false; this.globe.clearFx(); this.showStart(); };
     this.renderArsenal();
   }
 

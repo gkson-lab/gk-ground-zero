@@ -43,6 +43,7 @@ let war: WarRoom | null = null;
 async function setMode(m: 'sim' | 'war') {
   if (m === mode && (m === 'sim' || war)) return;
   mode = m;
+  try { history.replaceState(null, '', m === 'war' ? '#war' : location.pathname + location.search); } catch { /* sandboxed */ }
   document.querySelectorAll<HTMLButtonElement>('.modes button').forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
   document.body.classList.toggle('war-mode', m === 'war');
   const E = sim.engine;
@@ -129,6 +130,8 @@ canvas.addEventListener('dblclick', (e) => {
   if (p) { const d = sim.engine.camera.position.distanceTo(sim.engine.controls.target); sim.engine.flyTo(p, Math.max(60, d * 0.45), 60, undefined, 0.9); }
 });
 
+window.addEventListener('hashchange', () => setMode(location.hash === '#war' ? 'war' : 'sim'));
+
 // ------------------------------------------------------------------ keyboard
 window.addEventListener('keydown', (e) => {
   const tgt = e.target as HTMLElement;
@@ -187,7 +190,7 @@ requestAnimationFrame(loop);
   sim.setWeapon(w);
   await sim.loadCity(def);
   ui.refreshAll();
-  if (params.get('mode') === 'war') setMode('war');
+  if (params.get('mode') === 'war' || location.hash === '#war') setMode('war');
   else if (params.has('detonate')) ui.detonate();
 })().catch((err) => { console.error(err); fatal('Failed to start: ' + String(err?.message || err)); });
 
