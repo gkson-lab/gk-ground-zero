@@ -93,6 +93,12 @@ Mouse controls:
 
 ## Running locally
 
+### Windows: double-click
+
+Double-click **`start-ground-zero.bat`**. It checks for Node.js 18 or newer and offers to install the LTS version with winget if it's missing. On the first run it installs the dependencies, which takes a minute or two. Then it builds the simulator and opens it in your browser at http://localhost:4173. Keep the window open while you use it, and close it to stop the simulator. `start-ground-zero.bat dev` runs the development server with live reload instead.
+
+### Any platform
+
 ```bash
 npm install
 npm run dev        # http://localhost:5173
@@ -110,7 +116,9 @@ NE_DIR=/path/to/natural-earth-geojson npm run geo
 
 ### Deploying
 
-`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**. The build is fully static, with relative paths, so it can also be served from any folder or file host.
+`.github/workflows/deploy.yml` builds the site and publishes it to GitHub Pages on every push to `main`. To turn it on, open the repository's **Settings → Pages** and set **Source** to **GitHub Actions**. The site is then served at https://gkson-lab.github.io/gk-ground-zero/.
+
+The build is fully static, with relative paths, so it can also be served from any folder or file host. `npm run build:artifact` builds a variant into `dist-artifact/` that links its fonts from jsDelivr instead of bundling the font files.
 
 ---
 
